@@ -2,13 +2,14 @@
 const API = "https://graphql.frankenergie.nl/";
 const TZ = "Europe/Amsterdam";
 const HOUR = 3600e3;
+const PAST_HOURS = 3;
 const $ = (s, el = document) => el.querySelector(s);
 const pager = $("#pager");
 
 /* ---------- time, always in Dutch time ---------- */
 const dayFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 const clockFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
-const longFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "long" });
+const longFmt = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, weekday: "long", day: "numeric", month: "short" });
 const clock = t => clockFmt.format(t);
 function dateKey(offset) {
   const noon = new Date(dayFmt.format(Date.now()) + "T12:00:00Z");
@@ -70,7 +71,6 @@ function refresh(force) {
 }
 
 /* ---------- drawing ---------- */
-const euro = p => (p < 0 ? "−" : "") + "€" + Math.abs(p).toFixed(2);
 const euro3 = p => (p < 0 ? "−" : "") + "€" + Math.abs(p).toFixed(3);
 function bigPrice(p) {
   const s = Math.abs(p).toFixed(3);
@@ -90,10 +90,15 @@ const VERDICT = { low: "Low for today", mid: "Mid-range for today", high: "High 
 
 function rows(hours, now) {
   const max = Math.max(0, most(hours).price), min = Math.min(0, least(hours).price), span = max - min || 1;
-  return "<ol>" + hours.map(h => {
-    const isNow = now >= h.from && now < h.till;
+  // Today only: hide hours that ended more than PAST_HOURS ago.
+  const today = hours.some(h => now >= h.from && now < h.till);
+  const shown = today ? hours.filter(h => h.till > now - PAST_HOURS * HOUR) : hours;
+  return "<ol>" + shown.map(h => {
+    if (now >= h.from && now < h.till)
+      return `<li class="now" aria-current="time"><p class="when">Now, until ${clock(h.till)}</p>${bigPrice(h.price)}<p class="verdict">${VERDICT[level(hours, h.price)]}</p></li>`;
     const left = (Math.min(h.price, 0) - min) / span * 100, width = Math.abs(h.price) / span * 100;
-    return `<li class="${isNow ? "now" : h.till <= now && dayFmt.format(h.from) === dateKey(0) ? "past" : ""}"${isNow ? ' aria-current="time"' : ""}><span>${isNow ? "Now" : clock(h.from)}</span><span class="bar"><i class="${h.price < 0 ? "neg" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="p">${euro3(h.price)}</span></li>`;
+    const past = today && h.till <= now;
+    return `<li class="${past ? "past" : ""}"><span>${clock(h.from)}</span><span class="bar"><i class="${h.price < 0 ? "neg" : ""}" style="left:${left}%;width:${width}%"></i></span><span class="p">${euro3(h.price)}</span></li>`;
   }).join("") + "</ol>";
 }
 function message(key, offset) {
@@ -104,28 +109,10 @@ function message(key, offset) {
     : `<div class="msg"><strong>No prices for this day</strong><p>Frank Energie returned nothing for this date.</p><button data-retry>Try again</button></div>`;
   return `<div class="msg"><p>Loading prices…</p></div>`;
 }
-function pageToday(now) {
-  const key = dateKey(0), d = days[key];
-  const cur = d && d.hours.find(h => now >= h.from && now < h.till);
-  if (!cur) return message(key, 0);
-  const tomorrow = days[dateKey(1)];
-  const ahead = d.hours.concat(tomorrow ? tomorrow.hours : []).filter(h => h.from > now);
-  const best = ahead.length && least(ahead);
-  const bestDay = best && dayFmt.format(best.from) !== key ? "tomorrow " : "";
-  const tip = !best ? "" : best.price < cur.price
-    ? `Cheapest ahead: ${bestDay}${clock(best.from)}, ${euro3(best.price)}`
-    : "No cheaper hour coming up in the published prices";
-  return `<div class="hero"><div><p class="when">Now, until ${clock(cur.till)}</p>${bigPrice(cur.price)}<p class="verdict">${VERDICT[level(d.hours, cur.price)]}</p><p class="when">All-in price per kWh</p></div>
-  <div>${ahead.length ? `<dl class="next">${ahead.slice(0, 8).map(h => `<div><dt>${clock(h.from)}</dt><dd>${euro(h.price)}</dd></div>`).join("")}</dl>` : ""}${tip ? `<p class="tip">${tip}</p>` : ""}</div></div>
-  <h2>${longFmt.format(now)}</h2>${rows(d.hours, now)}${foot(d)}`;
-}
-function pageOther(offset, now) {
+function page(offset, now) {
   const key = dateKey(offset), d = days[key];
-  if (!d) return message(key, offset);
-  const lo = least(d.hours), hi = most(d.hours);
-  return `<div class="hero"><div><p class="when">Average ${offset < 0 ? "yesterday" : "tomorrow"}</p>${bigPrice(mean(d.hours))}<p class="when">All-in price per kWh</p></div>
-  <dl class="facts"><div><dt>Lowest</dt><dd>${euro3(lo.price)}<small>at ${clock(lo.from)}</small></dd></div><div><dt>Highest</dt><dd>${euro3(hi.price)}<small>at ${clock(hi.from)}</small></dd></div></dl></div>
-  <h2>${longFmt.format(d.hours[0].from)}</h2>${rows(d.hours, now)}${foot(d)}`;
+  if (!d || (offset === 0 && !d.hours.some(h => now >= h.from && now < h.till))) return message(key, offset);
+  return `<h2><span>${longFmt.format(d.hours[0].from)}</span><span>Average ${euro3(mean(d.hours))}</span></h2>${rows(d.hours, now)}${foot(d)}`;
 }
 const foot = d => `<p class="foot">Frank Energie prices including energy tax, purchase costs and VAT. Loaded at ${clock(d.at)}.</p>`;
 
@@ -133,7 +120,7 @@ let active = 0;
 function render() {
   const now = Date.now();
   for (const s of pager.children) {
-    const o = +s.dataset.day, html = o ? pageOther(o, now) : pageToday(now);
+    const o = +s.dataset.day, html = page(o, now);
     if (s._html !== html) { const y = s.scrollTop; s.innerHTML = s._html = html; s.scrollTop = y; }
   }
   paint();
@@ -168,7 +155,11 @@ function tick() {
   render();
 }
 setInterval(tick, 20e3);
-document.addEventListener("visibilitychange", tick);
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else { tick(); if (Date.now() - hiddenAt > 60e3) pager.children[1].scrollTop = 0; }
+});
 addEventListener("online", () => { refresh(); });
 
 goTo(0); refresh(); render();

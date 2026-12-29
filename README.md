@@ -1,6 +1,6 @@
 # Power price
 
-Shows the current all-in electricity price per kWh from Frank Energie, the coming hours, and the full hourly list for yesterday, today and tomorrow (once published). No login.
+Shows the current all-in electricity price per kWh from Frank Energie in one hourly list: the current price very large, the last 3 hours above it and the rest of the day below. Swipe for yesterday and tomorrow (once published). No login.
 
 It is a plain web page (no build step): put these files on any https web host, open it on a phone and choose "Add to Home Screen".
 
