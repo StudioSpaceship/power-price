@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <nav aria-label="Day">
@@ -22,11 +22,12 @@
   <button data-day="0" aria-current="true">Today</button>
   <button data-day="1">Tomorrow</button>
 </nav>
+<div id="pull" role="status"></div>
 <main id="pager">
   <section data-day="-1" aria-label="Yesterday"></section>
   <section data-day="0" aria-label="Today"></section>
   <section data-day="1" aria-label="Tomorrow"></section>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

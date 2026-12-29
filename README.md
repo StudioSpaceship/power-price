@@ -8,3 +8,4 @@ It is a plain web page (no build step): put these files on any https web host, o
 - All-in price = market price + VAT on it + purchase costs + energy tax.
 - Colour: green / yellow / coral = lowest / middle / highest third of today's price range.
 - To change colours, edit the `--low`, `--mid` and `--high` values at the top of `style.css`.
+- With every release, raise the number in `CACHE` in `sw.js` and the `?v=` numbers in `index.html`, so phones switch to the new version straight away.

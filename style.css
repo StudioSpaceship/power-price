@@ -15,9 +15,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 nav button{min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft)}
 nav button[aria-current=true]{color:var(--ink);font-weight:700;background:var(--line)}
 button:focus-visible,section:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+#pull{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:.875rem;transition:height .2s}
+#pull.drag{transition:none}
 main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 main::-webkit-scrollbar,section::-webkit-scrollbar{display:none}
-section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:none;scrollbar-width:none;
 padding:0 max(24px,calc(50vw - 220px)) calc(env(safe-area-inset-bottom) + 32px)}
 .when{color:var(--soft)}
 .price{display:flex;align-items:flex-start;font-weight:780;font-stretch:88%;letter-spacing:-.045em;line-height:.86;

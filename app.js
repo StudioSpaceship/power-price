@@ -38,7 +38,7 @@ function toHours(list) {
 }
 
 async function load(key) {
-  if (status[key] === "loading") return;
+  if (status[key] === "loading") return false;
   status[key] = "loading";
   const query = `query MarketPrices { marketPrices(date:"${key}") { electricityPrices { from till marketPrice marketPriceTax sourcingMarkupPrice energyTaxPrice perUnit } } }`;
   const stop = new AbortController();
@@ -56,6 +56,7 @@ async function load(key) {
     status[key] = "error";
   } finally { clearTimeout(timer); }
   render();
+  return status[key] !== "error";
 }
 function save() {
   const oldest = dateKey(-1);
@@ -63,11 +64,8 @@ function save() {
   try { localStorage.setItem("prices", JSON.stringify(days)); } catch {}
 }
 function refresh(force) {
-  for (const d of [0, 1, -1]) {
-    const k = dateKey(d);
-    // Published prices are final, so only ask again for days we do not have yet.
-    if (force || !days[k]) load(k);
-  }
+  // Published prices are final, so only ask again for days we do not have yet.
+  return Promise.all([0, 1, -1].map(dateKey).filter(k => force || !days[k]).map(load));
 }
 
 /* ---------- drawing ---------- */
@@ -145,6 +143,40 @@ pager.addEventListener("click", e => { if (e.target.closest("[data-retry]")) { r
 let width = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; goTo(active); } });
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change", paint);
+
+/* ---------- pull down to refresh ---------- */
+const pull = $("#pull"), PULL = 64;
+let start = null, dist = 0, busy = false;
+function showPull(px, text) { pull.style.height = px + "px"; if (text) pull.textContent = text; }
+pager.addEventListener("touchstart", e => {
+  const s = e.target.closest("section");
+  start = !busy && e.touches.length === 1 && s && s.scrollTop <= 0 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null;
+  dist = 0;
+}, { passive: true });
+pager.addEventListener("touchmove", e => {
+  if (!start) return;
+  const dx = e.touches[0].clientX - start.x, dy = e.touches[0].clientY - start.y;
+  if (!start.on) {
+    if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+    if (dy <= Math.abs(dx)) { start = null; return; }   // a swipe to another day, or a normal scroll
+    start.on = true; pull.classList.add("drag");
+  }
+  if (e.cancelable) e.preventDefault();
+  dist = Math.min(Math.max(dy, 0) * .5, 90);
+  showPull(dist, dist >= PULL ? "Release to refresh" : "Pull to refresh");
+}, { passive: false });
+async function endPull(e) {
+  if (!start || !start.on) { start = null; return; }
+  start = null; pull.classList.remove("drag");
+  if (e.type === "touchcancel" || dist < PULL) return showPull(0);
+  busy = true; showPull(44, "Refreshing…");
+  const [ok] = await Promise.all([refresh(true), new Promise(r => setTimeout(r, 400))]);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+  showPull(44, ok.every(Boolean) ? "Up to date at " + clock(Date.now()) : "Could not refresh. Check your connection.");
+  setTimeout(() => { showPull(0); busy = false; }, 1500);
+}
+pager.addEventListener("touchend", endPull);
+pager.addEventListener("touchcancel", endPull);
 
 /* ---------- staying current ---------- */
 let shownDay = dateKey(0), lastTry = Date.now();
