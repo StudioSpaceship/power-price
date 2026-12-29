@@ -1,0 +1,49 @@
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+/* The page colour is the message: green = cheap hour, yellow = average, coral = expensive. */
+:root{color-scheme:light dark;--ink:#14211b;--soft:rgba(20,33,27,.76);--line:rgba(20,33,27,.16);--bar:rgba(20,33,27,.3);
+--none:#e3e8e1;--low:#9fdcbc;--mid:#f1d98c;--high:#ffa78a;--bg:var(--none)}
+@media(prefers-color-scheme:dark){:root{--ink:#f4f2e9;--soft:rgba(244,242,233,.76);--line:rgba(244,242,233,.16);--bar:rgba(244,242,233,.34);
+--none:#1b211e;--low:#0d3d2b;--mid:#413508;--high:#5a2013}}
+body[data-level=low]{--bg:var(--low)}body[data-level=mid]{--bg:var(--mid)}body[data-level=high]{--bg:var(--high)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);transition:background-color .35s;
+font:400 1rem/1.35 Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;-webkit-tap-highlight-color:transparent}
+nav{display:flex;justify-content:center;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 16px 6px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+nav button{min-height:44px;padding:0 14px;border-radius:22px;color:var(--soft)}
+nav button[aria-current=true]{color:var(--ink);font-weight:700;background:var(--line)}
+button:focus-visible,section:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+main::-webkit-scrollbar,section::-webkit-scrollbar{display:none}
+section{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+padding:0 max(24px,calc(50vw - 220px)) calc(env(safe-area-inset-bottom) + 32px)}
+.hero{min-height:calc(100% - 76px);display:flex;flex-direction:column;justify-content:space-between;gap:28px;padding:clamp(20px,6vh,64px) 0 24px}
+.when{color:var(--soft)}
+.price{display:flex;align-items:flex-start;font-weight:640;font-stretch:88%;letter-spacing:-.045em;line-height:.86;
+font-size:min(35vw,24vh,172px);margin:14px 0 18px -.04em}
+.price .cur{font-size:.4em;letter-spacing:0;margin:.06em .1em 0 0;line-height:1;font-weight:560}
+.price .mil{font-size:.4em;letter-spacing:0;margin:.06em 0 0 .14em;line-height:1;font-weight:560}
+.verdict{font-size:1.25rem;font-weight:640}
+.next{display:grid;grid-template-columns:repeat(4,1fr);row-gap:14px;border-top:1px solid var(--line);padding-top:14px}
+.next dt{color:var(--soft);font-size:.875rem}
+.next dd{margin:2px 0 0;font-size:1.25rem;font-weight:560}
+.facts{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:14px}
+.facts dt{color:var(--soft);font-size:.875rem}.facts dd{margin:2px 0 0;font-size:1.25rem;font-weight:560}
+.facts small{font-size:.875rem;font-weight:400;color:var(--soft);display:block}
+.tip{margin-top:14px;color:var(--soft)}
+h2{font-size:1rem;font-weight:640;padding:16px 0 10px;border-top:1px solid var(--line)}
+ol{list-style:none;padding:0}
+li{display:grid;grid-template-columns:52px 1fr 66px;align-items:center;gap:12px;height:38px}
+li .p{text-align:right;white-space:nowrap;font-weight:560}
+li.past{color:var(--soft)}li.past .bar i{opacity:.55}
+.bar{position:relative;height:12px}
+.bar i{position:absolute;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0}
+.bar i.neg{border-radius:4px 0 0 4px}
+li.now{font-weight:700}li.now .p{font-weight:700}li.now .bar i{background:var(--ink)}
+.foot{color:var(--soft);font-size:.875rem;padding-top:20px}
+.msg{padding:16vh 0 0;max-width:30ch}.msg p{color:var(--soft);margin-top:8px}.msg strong{font-size:1.5rem;line-height:1.2;font-weight:640}
+.msg button{margin-top:20px;min-height:44px;padding:0 20px;border-radius:22px;background:var(--ink);color:var(--bg);font-weight:640}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+@media(max-height:699px){.next div:nth-child(n+5){display:none}}

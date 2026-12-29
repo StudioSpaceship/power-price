@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Power price</title>
+<meta name="description" content="The current all-in electricity price per kWh from Frank Energie, hour by hour.">
+<meta name="theme-color" content="#E3E8E1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Power price">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Day">
+  <button data-day="-1">Yesterday</button>
+  <button data-day="0" aria-current="true">Today</button>
+  <button data-day="1">Tomorrow</button>
+</nav>
+<main id="pager">
+  <section data-day="-1" aria-label="Yesterday"></section>
+  <section data-day="0" aria-label="Today"></section>
+  <section data-day="1" aria-label="Tomorrow"></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
